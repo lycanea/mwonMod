@@ -4,10 +4,12 @@
   "package": "dev.lycanea.mwonmod.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "InGameHudMixin",
     "ChestRendering",
+    "GameRendererMixin",
+    "InGameHudMixin",
     "InventoryScreenMixin",
     "ItemDropMixin",
+    "LevelRendererMixin",
     "OnPacketMixin",
     "ScoreboardRendering",
     "SignRendering"

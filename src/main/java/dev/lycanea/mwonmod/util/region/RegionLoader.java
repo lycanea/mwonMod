@@ -1,22 +1,23 @@
 package dev.lycanea.mwonmod.util.region;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import dev.lycanea.mwonmod.Mwonmod;
-import dev.lycanea.mwonmod.util.GameState;
-import com.google.gson.*;
-import org.joml.Vector2i;
-
-import java.io.InputStreamReader;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
+import org.joml.Vector2i;
+
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 public class RegionLoader {
-    public static final Vector2i plot_origin = new Vector2i(104000,12000);
-    public static final Vector2i beta_plot_origin = new Vector2i(104000,14000);
+    public static Vector2i plot_origin = new Vector2i(104000,12000);
     public static List<Region> locationData;
 
     public static void init() {
@@ -28,9 +29,6 @@ public class RegionLoader {
         if (Minecraft.getInstance().player == null || Minecraft.getInstance().level == null || locationData == null || !Mwonmod.onMelonKing()) return null;
 
         BlockPos pos = Minecraft.getInstance().player.blockPosition().offset(-plot_origin.x, 0, -plot_origin.y);
-        if (GameState.beta_plot) {
-            pos = Minecraft.getInstance().player.blockPosition().offset(-beta_plot_origin.x, 0, -beta_plot_origin.y);
-        }
 
         for (Region region : locationData) {
             if (pos.getX() >= Math.min(region.min.getX(), region.max.getX()) &&

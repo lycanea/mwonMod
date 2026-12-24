@@ -3,9 +3,13 @@ package dev.lycanea.mwonmod.mixin;
 import dev.lycanea.mwonmod.Config;
 import dev.lycanea.mwonmod.Mwonmod;
 import dev.lycanea.mwonmod.util.GameState;
+import net.minecraft.client.renderer.blockentity.AbstractSignRenderer;
 import net.minecraft.client.renderer.blockentity.state.SignRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignTextSlot;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -14,12 +18,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.text.NumberFormat;
-import net.minecraft.client.renderer.blockentity.AbstractSignRenderer;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
-import net.minecraft.world.phys.Vec3;
 
-import static dev.lycanea.mwonmod.util.region.RegionLoader.beta_plot_origin;
 import static dev.lycanea.mwonmod.util.region.RegionLoader.plot_origin;
 
 @Mixin(AbstractSignRenderer.class)
@@ -33,16 +32,9 @@ public class SignRendering {
         if (!Mwonmod.onMelonKing()) return;
 
         if (Config.HANDLER.instance().codespaceHider) {
-            if (GameState.beta_plot) {
-                if (blockEntity.getBlockPos().getX() < beta_plot_origin.x) {
-                    ci.cancel();
-                    return;
-                }
-            } else {
-                if (blockEntity.getBlockPos().getX() < plot_origin.x) {
-                    ci.cancel();
-                    return;
-                }
+            if (blockEntity.getBlockPos().getX() < plot_origin.x) {
+                ci.cancel();
+                return;
             }
         }
 

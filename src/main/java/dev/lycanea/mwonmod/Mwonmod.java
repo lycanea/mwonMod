@@ -1,13 +1,16 @@
 package dev.lycanea.mwonmod;
 
-import dev.lycanea.mwonmod.music.CustomMusicManager;
-import dev.lycanea.mwonmod.util.*;
-import dev.lycanea.mwonmod.util.region.*;
-import dev.lycanea.mwonmod.events.*;
-
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.lycanea.mwonmod.events.AttackEvent;
+import dev.lycanea.mwonmod.events.SellEvent;
+import dev.lycanea.mwonmod.music.CustomMusicManager;
+import dev.lycanea.mwonmod.util.*;
+import dev.lycanea.mwonmod.util.region.Region;
+import dev.lycanea.mwonmod.util.region.RegionLoader;
+import dev.lycanea.mwonmod.util.region.RegionRenderer;
+import dev.lycanea.mwonmod.util.region.RegionUpdater;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -17,10 +20,12 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Scoreboard;
+import org.joml.Vector2i;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,7 +37,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.time.*;
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.List;
 
@@ -108,6 +114,8 @@ public class Mwonmod implements ClientModInitializer {
 
         // set up the overlay rendering thingy
         HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, Identifier.parse("mwonmod:overlay"), (context, tickCounter) -> HUD.renderHUDOverlay(context));
+
+        new RegionRenderer().init();
     }
 
     public static JsonObject loadJsonFile(String PATH) {
@@ -167,15 +175,19 @@ public class Mwonmod implements ClientModInitializer {
         // check on df
         String serverIp = Minecraft.getInstance().getCurrentServer().ip.toLowerCase();
         if (!serverIp.endsWith("mcdiamondfire.com") && !serverIp.endsWith("diamondfire.games") && !serverIp.endsWith("mcdiamondfire.net")) return false;
-        // check for node 2
-        if (Minecraft.getInstance().level.getRespawnData().globalPos().pos().getX() != -675) return false;
-        // check in plot bounds
-        BlockPos plotRelativePos = Minecraft.getInstance().player.blockPosition().subtract(new Vec3i(RegionLoader.plot_origin.x, 0, RegionLoader.plot_origin.y));
-        BlockPos betaRelativePos = Minecraft.getInstance().player.blockPosition().subtract(new Vec3i(RegionLoader.beta_plot_origin.x, 0, RegionLoader.beta_plot_origin.y));
 
-        GameState.beta_plot = betaRelativePos.getX() >= 0 && betaRelativePos.getX() <= 1001 && betaRelativePos.getZ() >= 0 && betaRelativePos.getZ() <= 1001;
-        return (plotRelativePos.getX() >= 0 && plotRelativePos.getX() <= 1001 && plotRelativePos.getZ() >= 0 && plotRelativePos.getZ() <= 1001) ||
-                (GameState.beta_plot);
+        // check if on plot
+        Scoreboard scoreboard = Minecraft.getInstance().level.getScoreboard();
+
+        Optional<PlayerTeam> plotIDScore = scoreboard.getPlayerTeams().stream().filter(playerTeam -> playerTeam.getPlayerPrefix().getString().startsWith("ID: ")).findFirst();
+        if (plotIDScore.isEmpty()) return false;
+        int plotID = Integer.parseInt(plotIDScore.get().getPlayerPrefix().getString().substring(4));
+        if (!List.of(202027, 202028).contains(plotID)) return false;
+        // on melon king
+
+        RegionLoader.plot_origin = new Vector2i(Minecraft.getInstance().player.blockPosition().getX()/2048*2048+816, Minecraft.getInstance().player.blockPosition().getZ()/2048*2048+512);
+
+        return true;
 
 //        if (Flint.getUser().getPlot() == null) {GameState.beta_plot=false;return false;}
 //        if (Flint.getUser().getMode() != Mode.PLAY) return false;

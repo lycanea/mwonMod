@@ -1,8 +1,8 @@
 package dev.lycanea.mwonmod.mixin;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import dev.lycanea.mwonmod.Config;
 import dev.lycanea.mwonmod.Mwonmod;
-import dev.lycanea.mwonmod.util.GameState;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.ChestRenderer;
 import net.minecraft.client.renderer.blockentity.state.ChestRenderState;
@@ -14,10 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import static dev.lycanea.mwonmod.util.region.RegionLoader.beta_plot_origin;
 import static dev.lycanea.mwonmod.util.region.RegionLoader.plot_origin;
-
-import com.mojang.blaze3d.vertex.PoseStack;
 
 @Mixin(ChestRenderer.class)
 public class ChestRendering<T extends BlockEntity & LidBlockEntity> {
@@ -27,9 +24,6 @@ public class ChestRendering<T extends BlockEntity & LidBlockEntity> {
         if (!Mwonmod.onMelonKing()) return;
         if (!Config.HANDLER.instance().codespaceHider) return;
         int pos = state.blockPos.getX() - plot_origin.x;
-        if (GameState.beta_plot) {
-            pos = state.blockPos.getX() - beta_plot_origin.x;
-        }
         if (pos < 0) {
             ci.cancel();
         }

@@ -1,7 +1,8 @@
 package dev.lycanea.mwonmod.util;
 
-import java.time.LocalDateTime;
 import net.minecraft.world.phys.Vec3;
+
+import java.time.LocalDateTime;
 
 public class GameState {
     public static String currentPath;
@@ -16,5 +17,4 @@ public class GameState {
     public static Integer personal_bank;
     public static Integer portable_bank;
     public static Vec3 housing_pos;
-    public static boolean beta_plot;
 }

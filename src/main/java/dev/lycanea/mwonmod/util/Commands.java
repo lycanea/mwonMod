@@ -17,10 +17,13 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Scoreboard;
+
 import java.net.URI;
+import java.util.Optional;
 
 import static dev.lycanea.mwonmod.Mwonmod.itemData;
-import static dev.lycanea.mwonmod.util.region.RegionLoader.beta_plot_origin;
 import static dev.lycanea.mwonmod.util.region.RegionLoader.plot_origin;
 
 public class Commands {
@@ -68,6 +71,18 @@ public class Commands {
                         return 1;
                     })
                 )
+                .then(ClientCommands.literal("debugthing")
+                    .executes(context -> {
+                        assert Minecraft.getInstance().level != null;
+                        Scoreboard scoreboard = Minecraft.getInstance().level.getScoreboard();
+
+                        Optional<PlayerTeam> plotIDScore = scoreboard.getPlayerTeams().stream().filter(playerTeam -> playerTeam.getPlayerPrefix().getString().startsWith("ID: ")).findFirst();
+                        if (plotIDScore.isPresent()) {
+                            int plotID = Integer.parseInt(plotIDScore.get().getPlayerPrefix().getString().substring(4));
+                            Mwonmod.LOGGER.info(String.valueOf(plotID));
+                        }
+                        return 1;
+                    }))
                 .then(ClientCommands.literal("songtest")
                     .executes(context -> {
                         CustomMusicManager.setCurrentSong(CustomSong.SONG_ONE);
@@ -91,9 +106,6 @@ public class Commands {
                             if (action.equalsIgnoreCase("start")) {
                                 assert client.player != null;
                                 BlockPos pos = client.player.blockPosition().offset(-plot_origin.x, 0, -plot_origin.y);
-                                if (GameState.beta_plot) {
-                                    pos = client.player.blockPosition().offset(-beta_plot_origin.x, 0, -beta_plot_origin.y);
-                                }
                                 Vec3i playerPos = new Vec3i(
                                     pos.getX(),
                                     pos.getY(),

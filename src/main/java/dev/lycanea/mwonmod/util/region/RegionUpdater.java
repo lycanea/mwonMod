@@ -9,11 +9,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
-import java.util.EnumSet;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.Objects;
 
-import static dev.lycanea.mwonmod.util.region.RegionLoader.beta_plot_origin;
+import java.util.EnumSet;
+import java.util.Objects;
+import java.util.concurrent.atomic.AtomicReference;
+
 import static dev.lycanea.mwonmod.util.region.RegionLoader.plot_origin;
 
 public class RegionUpdater {
@@ -43,9 +43,6 @@ public class RegionUpdater {
         if (Mwonmod.activeRegion != null && client.player != null) {
             assert Minecraft.getInstance().player != null;
             BlockPos pos = Minecraft.getInstance().player.blockPosition().offset(-plot_origin.x, 0, -plot_origin.y);
-            if (GameState.beta_plot) {
-                pos = Minecraft.getInstance().player.blockPosition().offset(-beta_plot_origin.x, 0, -beta_plot_origin.y);
-            }
             Vec3i playerPos = new Vec3i(
                 pos.getX(),
                 pos.getY(),

@@ -31,6 +31,9 @@ public class ScoreboardRendering {
     @Inject(method = "extractScoreboardSidebar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V", at = @At("HEAD"))
     private void onRenderScoreboard(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         if (this.minecraft.level == null || !Mwonmod.onMelonKing()) return;
+
+        // TODO: refactor to also grab from listPlayerTeams directly to collect data such as coins even when scoreboard hidden
+
         Scoreboard scoreboard =  this.minecraft.level.getScoreboard();
         Objective objective = scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR);
         if (objective == null) return;

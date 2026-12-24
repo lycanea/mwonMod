@@ -2,6 +2,7 @@ package dev.lycanea.mwonmod.util;
 
 import dev.lycanea.mwonmod.Config;
 import dev.lycanea.mwonmod.Mwonmod;
+import dev.lycanea.mwonmod.util.region.Region;
 import dev.lycanea.mwonmod.util.region.RegionLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -14,13 +15,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.CommonColors;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.resources.Identifier;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -36,8 +37,8 @@ public class HUD {
         if (Config.HANDLER.instance().debugMode) {
             List<String> debugLines = new ArrayList<>(List.of(
                     "DEBUG MODE",
-                    "On Melon King: " + Mwonmod.onMelonKing() + (GameState.beta_plot ? " (Beta)" : "")
-            ));
+                    "On Melon King: " + Mwonmod.onMelonKing())
+            );
             if (GameState.housing_pos != null) debugLines.add("Housing Loc: " + GameState.housing_pos);
             if (GameState.currentPath != null) debugLines.add("Path: " + GameState.currentPath);
             if (GameState.currentMonarch != null) debugLines.add("Monarch: " + GameState.currentMonarch);
@@ -51,13 +52,17 @@ public class HUD {
             if (GameState.karma != null) debugLines.add("Karma: " + GameState.karma);
             if (GameState.melonJoin != null) debugLines.add("Time Since Plot Join: " + Duration.between(GameState.melonJoin, LocalDateTime.now()).getSeconds());
             if (BossState.boss != null) debugLines.add("Current Boss: " + BossState.boss);
+
+            if (Minecraft.getInstance().player != null) debugLines.add("DEBUG X: " + (Minecraft.getInstance().player.blockPosition().getX()/2048*2048+816));
+            if (Minecraft.getInstance().player != null) debugLines.add("DEBUG Z: " + (Minecraft.getInstance().player.blockPosition().getZ()/2048*2048+512));
+            Region currentRegion = RegionLoader.getCurrentRegion();
+            if (currentRegion != null) {
+                if (Minecraft.getInstance().player != null) debugLines.add("DEBUG 1: " + currentRegion.max.getX());
+            }
 //            if (GameState.conquest_difficulty != null) debugLines.add("Conquest Difficulty: " + GameState.conquest_difficulty);
 
             assert Minecraft.getInstance().player != null;
             BlockPos pos = Minecraft.getInstance().player.blockPosition().offset(-RegionLoader.plot_origin.x, 0, -RegionLoader.plot_origin.y);
-            if (GameState.beta_plot) {
-                pos = Minecraft.getInstance().player.blockPosition().offset(-RegionLoader.beta_plot_origin.x, 0, -RegionLoader.beta_plot_origin.y);
-            }
             debugLines.add("Plotspace Position: " + pos.toShortString());
 
             int startY = context.guiHeight() /2 - debugLines.toArray().length*5;
